@@ -34,7 +34,10 @@ function scan({ reset = false, justCleared = false } = {}) {
   const value = reading.valueAsNumber;
   if (!Number.isInteger(value) || value < -32768 || value > 32767) {
     reading.setAttribute("aria-invalid", "true");
-    displayedLevel.textContent = "";
+    displayedLevel.textContent = "—";
+    panel.dataset.phase = "invalid";
+    panel.dataset.pump = "off";
+    panel.dataset.drain = "still";
     state.textContent = "Enter a whole sensor reading from −32768 to 32767.";
     acknowledge.disabled = true;
     return;
@@ -46,6 +49,8 @@ function scan({ reset = false, justCleared = false } = {}) {
   const pump = simulation.scan(value, automatic.checked, supply.checked, reset);
   const phase = simulation.phase();
   panel.dataset.phase = phase.toLowerCase();
+  panel.dataset.pump = pump ? "flowing" : "off";
+  panel.dataset.drain = drain.checked && value === clamped && value > 0 ? "flowing" : "still";
   let fault = "";
   if (phase === "Fault") {
     const recovery = [];
@@ -56,7 +61,7 @@ function scan({ reset = false, justCleared = false } = {}) {
   } else if (reset || justCleared) {
     fault = " · Fault cleared.";
   }
-  displayedLevel.textContent = `${value}% · `;
+  displayedLevel.textContent = `${value}%`;
   const message = `Pump ${pump ? "ON" : "OFF"} · ${phase}${fault}`;
   if (state.textContent !== message) state.textContent = message;
   acknowledge.disabled = phase !== "Fault";
