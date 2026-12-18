@@ -20,7 +20,7 @@ h2 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -.04e
 h3 { font-size: 1.2rem; }
 section { scroll-margin-block: 1.5rem; }
 main > section:not(.hero) { margin-block: 0 5rem; }
-.shell { max-width: 77rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+.shell { max-width: 120rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
 .masthead, nav, .brand, .actions, .toolbar, .filebar, footer {
   display: flex;
   align-items: center;
@@ -271,6 +271,182 @@ textarea:focus-visible { outline-offset: -2px; }
 [data-phase="filling"] .tank-state { color: #b6dfa2; }
 [data-phase="fault"] .tank-state, [data-phase="invalid"] .tank-state { color: #ffb19b; }
 #tank-help { color: var(--muted); font-size: .85rem; }
+.solar-simulation {
+  background: #191c18;
+  border-top: 1px solid var(--border);
+  padding: clamp(1.15rem, 4vw, 2.25rem);
+}
+.solar-heading { margin-bottom: 1.35rem; }
+.solar-heading h3 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.15; letter-spacing: -.035em; }
+.solar-heading p { max-width: 46rem; margin-top: .5rem; color: var(--muted); font-size: .92rem; }
+.solar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(1.1rem, 3vw, 2rem);
+  align-items: start;
+}
+.solar-visual {
+  border: 1px solid #495348;
+  border-radius: .75rem;
+  padding: clamp(.85rem, 2.6vw, 1.3rem);
+  background: #111711;
+}
+.solar-device {
+  display: grid;
+  gap: .45rem;
+  padding: .8rem 1rem;
+  border: 1px solid #4d5949;
+  border-radius: .5rem;
+  background: #232b20;
+}
+.solar-device > span {
+  color: #c4cfb9;
+  font: .75rem/1.3 ui-monospace, monospace;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.solar-device strong { font: 700 clamp(1.5rem, 4vw, 2.45rem)/1.2 ui-monospace, monospace; }
+.solar-device:first-child strong { color: #ffe0a2; }
+.solar-flow { display: grid; justify-items: center; padding-block: .2rem; }
+.solar-flow span { width: .43rem; height: 2rem; border-radius: .22rem; background: #53614c; }
+#solar-simulation[data-phase="charging"] .solar-flow span {
+  background: repeating-linear-gradient(180deg, #9fb974 0 .6rem, #d6eda5 .6rem 1.2rem);
+  animation: solar-flow .7s linear infinite;
+}
+@keyframes solar-flow { to { background-position: 0 1.2rem; } }
+.solar-battery {
+  height: .75rem;
+  overflow: hidden;
+  border: 1px solid #53614c;
+  border-radius: .3rem;
+  background: #151d14;
+}
+.solar-battery-fill { height: 100%; background: #aecc83; transition: width .25s ease-out; }
+.solar-status { margin-top: .8rem; color: var(--text); font-size: .9rem; font-weight: 650; }
+#solar-simulation[data-phase="charging"] .solar-status { color: #d6eda5; }
+#solar-simulation[data-phase="fault"] .solar-status { color: #ffb19b; }
+.solar-controls { display: grid; gap: .85rem; min-width: 0; }
+.solar-sensor {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .4rem .65rem;
+  align-items: center;
+  padding: .65rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+}
+.solar-sensor label { font-size: .9rem; font-weight: 650; }
+.solar-sensor output { color: #ffe0a2; font: .86rem ui-monospace, monospace; }
+.solar-sensor input { grid-column: 1 / -1; width: 100%; min-height: 1.8rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.solar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem; font-size: .88rem; }
+.solar-actions label { display: flex; align-items: center; gap: .4rem; }
+.solar-actions input { margin: 0; accent-color: var(--accent); }
+.solar-help { color: var(--muted); font-size: .85rem; }
+.bottling-simulation {
+  border-top: 1px solid var(--border);
+  padding: clamp(1.15rem, 4vw, 2.25rem);
+  background: #171a20;
+}
+.bottling-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: .9rem 1.5rem;
+  margin-bottom: 1.1rem;
+}
+.bottling-heading h3 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.15; letter-spacing: -.035em; }
+.bottling-heading p { max-width: 39rem; margin-top: .5rem; color: var(--muted); font-size: .92rem; }
+.bottling-clock, .bottling-actions, .bottling-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.bottling-clock label, .bottling-inputs label { display: flex; align-items: center; gap: .4rem; font-size: .85rem; }
+.bottling-simulation input { accent-color: var(--accent); }
+.bottling-lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.bottling-lane {
+  display: grid;
+  gap: .85rem;
+  padding: clamp(.85rem, 2vw, 1.25rem);
+  min-width: 0;
+  border: 1px solid #444d61;
+  border-radius: .65rem;
+  background: #11151e;
+}
+.bottling-lane header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .4rem; }
+.bottling-lane h4 { margin: 0; font-size: 1.1rem; }
+.bottling-state { color: #b7c8ec; font-size: .88rem; font-weight: 700; }
+[data-phase="accepted"] .bottling-state { color: #b6dfa2; }
+[data-phase="rejected"] .bottling-state, [data-phase="jammed"] .bottling-state { color: #ffb19b; }
+.bottling-track {
+  position: relative;
+  min-height: 6.6rem;
+  overflow: hidden;
+  border: 1px solid #38445c;
+  border-radius: .5rem;
+  background: linear-gradient(180deg, #1d2738, #151b28);
+}
+.bottling-nozzle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.1rem;
+  height: 1.35rem;
+  border-radius: 0 0 .3rem .3rem;
+  transform: translateX(-50%);
+  background: #7788a0;
+}
+[data-valve="open"] .bottling-nozzle::after {
+  content: "";
+  position: absolute;
+  inset: auto .38rem -.8rem;
+  height: .85rem;
+  background: #a1d6f4;
+  animation: bottling-flow .6s linear infinite alternate;
+}
+@keyframes bottling-flow { to { opacity: .45; } }
+.bottling-bottle {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  width: 2rem;
+  height: 3.3rem;
+  overflow: hidden;
+  transform: translateX(-50%);
+  border: 1px solid #9faec7;
+  border-radius: .45rem .45rem .3rem .3rem;
+  background: #263248;
+  transition: left .25s ease-out;
+}
+[data-phase="waiting"] .bottling-bottle { left: 17%; }
+[data-phase="accepted"] .bottling-bottle, [data-phase="rejected"] .bottling-bottle { left: 83%; }
+[data-phase="rejected"] .bottling-bottle { border-color: #ffb19b; }
+.bottling-liquid {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0;
+  background: linear-gradient(#80c6e7, #337aab);
+  transition: height .2s linear;
+}
+.bottling-belt {
+  position: absolute;
+  inset: auto 0 .5rem;
+  height: .55rem;
+  background: repeating-linear-gradient(90deg, #52617b 0 .55rem, #364259 .55rem 1.1rem);
+}
+.bottling-stats, .bottling-image { display: grid; gap: .65rem; margin: 0; }
+.bottling-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bottling-stats dt, .bottling-image dt { color: var(--muted); font-size: .76rem; }
+.bottling-stats dd { margin: 0; font: 700 1rem/1.6 ui-monospace, monospace; }
+.bottling-image dd { margin: 0; color: #c9d6ec; font: .76rem/1.6 ui-monospace, monospace; }
+.bottling-inputs input[type="number"] {
+  width: 5.4rem;
+  padding: .3rem .45rem;
+  border: 1px solid #52636a;
+  border-radius: .35rem;
+  background: #101213;
+  color: var(--text);
+  font: inherit;
+}
+.bottling-actions button { padding: .35rem .65rem; font-size: .8rem; }
+.bottling-note { color: var(--muted); margin-top: 1rem; font-size: .85rem; }
 .status { min-height: 2.55rem; color: var(--muted); padding: .5rem .85rem; font-size: .88rem; }
 .status[data-error="true"] { color: #ffb19b; }
 .note { color: var(--muted); font-size: .88rem; margin-top: .75rem; }
@@ -302,13 +478,17 @@ footer { border-top: 1px solid var(--border); color: var(--muted); gap: .5rem 1.
   .panes, .doc-links { grid-template-columns: 1fr; }
   .pane + .pane { border-left: 0; border-top: 0; }
   textarea { min-height: 13rem; }
-  .tank-layout { grid-template-columns: minmax(0, 1fr); }
+  .tank-layout, .solar-layout, .bottling-lanes { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tank-water { transition: none; }
   [data-pump="flowing"] .tank-inlet i,
   [data-drain="flowing"] .tank-outlet i { animation: none; }
+  #solar-simulation[data-phase="charging"] .solar-flow span { animation: none; }
+  .solar-battery-fill { transition: none; }
+  [data-valve="open"] .bottling-nozzle::after { animation: none; }
+  .bottling-bottle, .bottling-liquid { transition: none; }
 }
 
 @media (forced-colors: active) {
