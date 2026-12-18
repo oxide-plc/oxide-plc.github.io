@@ -65,29 +65,44 @@
         </div>
         <p class="example-detail" id="example-detail">The tank example uses a function block and instance data blocks. Choose a Siemens SCL target for it. Generic IEC ST supports scalar functions.</p>
         <section class="tank-simulation" id="tank-simulation" aria-labelledby="tank-title" hidden>
-          <div class="tank-graphic" aria-hidden="true">
-            <div class="tank-water"></div>
-            <span class="tank-threshold tank-stop">80% stop</span>
-            <span class="tank-threshold tank-start">25% start</span>
-          </div>
-          <div class="tank-controls">
-            <h3 id="tank-title">Tank simulation</h3>
-            <p>In automatic mode the pump starts at 25% and stops at 80%. It adds 5 percentage points per second. Open the drain to remove 2.5 points per second, even while the pump is running.</p>
-            <div class="tank-level">
-              <label for="tank-level">Water level</label>
-              <input id="tank-level" type="range" min="0" max="100" value="50">
-              <label for="tank-reading">Sensor reading (%)</label>
-              <input id="tank-reading" type="number" step="1" value="50" aria-describedby="tank-help">
+          <header class="tank-heading">
+            <div>
+              <h3 id="tank-title">Tank simulation</h3>
+              <p>In automatic mode the pump starts at 25% and stops at 80%. The pump adds 5 percentage points per second, and the open drain removes 2.5.</p>
             </div>
-            <div class="tank-actions">
-              <label><input id="tank-auto" type="checkbox" checked> Automatic mode</label>
-              <label><input id="tank-supply" type="checkbox" checked> Supply available</label>
-              <label><input id="tank-drain" type="checkbox"> Drain open</label>
-              <button id="tank-acknowledge" type="button" disabled>Acknowledge fault</button>
-              <button id="tank-restart" type="button">Restart simulation</button>
+            <div class="tank-readout">
+              <span>Sensor level</span>
+              <strong id="tank-current-level">50%</strong>
             </div>
-            <p class="tank-state"><span id="tank-current-level"></span><span id="tank-state" role="status"></span></p>
-            <p id="tank-help">Restore the supply and a valid sensor reading, then acknowledge the fault. With automatic mode on, pumping resumes on the next scan if the level is at or below 25%.</p>
+          </header>
+          <div class="tank-layout">
+            <div class="tank-stage" aria-hidden="true">
+              <div class="tank-port tank-inlet"><span>Inlet</span><i></i></div>
+              <div class="tank-graphic">
+                <div class="tank-water"></div>
+                <span class="tank-threshold tank-stop"><span>80% · stop</span></span>
+                <span class="tank-threshold tank-start"><span>25% · start</span></span>
+              </div>
+              <div class="tank-port tank-outlet"><span>Drain</span><i></i></div>
+            </div>
+            <div class="tank-controls">
+              <p class="tank-state"><span id="tank-state" role="status"></span></p>
+              <div class="tank-level">
+                <label for="tank-level">Water level<input id="tank-level" type="range" min="0" max="100" value="50"></label>
+                <label for="tank-reading">Sensor reading (%)<input id="tank-reading" type="number" step="1" value="50" aria-describedby="tank-help"></label>
+              </div>
+              <fieldset class="tank-switches">
+                <legend>Controls</legend>
+                <label><input id="tank-auto" type="checkbox" checked> Automatic mode</label>
+                <label><input id="tank-supply" type="checkbox" checked> Supply available</label>
+                <label><input id="tank-drain" type="checkbox"> Drain open</label>
+              </fieldset>
+              <div class="tank-actions">
+                <button id="tank-acknowledge" type="button" disabled>Acknowledge fault</button>
+                <button id="tank-restart" type="button">Restart simulation</button>
+              </div>
+              <p id="tank-help">Restore the supply and a valid sensor reading, then acknowledge the fault. With automatic mode on, pumping resumes on the next scan if the level is at or below 25%.</p>
+            </div>
           </div>
         </section>
         <div class="panes">
