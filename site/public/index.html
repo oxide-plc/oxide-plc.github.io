@@ -72,7 +72,7 @@
           </div>
           <div class="tank-controls">
             <h3 id="tank-title">Tank simulation</h3>
-            <p>Lower the level to 25% to start the pump. The tank fills at 5 percentage points per second until the pump stops at 80%. A reading outside 0–100% or a failed supply latches a fault.</p>
+            <p>In automatic mode the pump starts at 25% and stops at 80%. It adds 5 percentage points per second. Open the drain to remove 2.5 points per second, even while the pump is running.</p>
             <div class="tank-level">
               <label for="tank-level">Water level</label>
               <input id="tank-level" type="range" min="0" max="100" value="50">
@@ -82,6 +82,7 @@
             <div class="tank-actions">
               <label><input id="tank-auto" type="checkbox" checked> Automatic mode</label>
               <label><input id="tank-supply" type="checkbox" checked> Supply available</label>
+              <label><input id="tank-drain" type="checkbox"> Drain open</label>
               <button id="tank-acknowledge" type="button" disabled>Acknowledge fault</button>
               <button id="tank-restart" type="button">Restart simulation</button>
             </div>

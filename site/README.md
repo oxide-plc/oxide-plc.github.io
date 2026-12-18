@@ -7,10 +7,12 @@ required. The worker applies the compiler's input size limit and can be stopped
 if compilation takes too long. It generates source only.
 
 The playground opens with **Tank filling controller** selected. Drag the water level,
-enter a sensor reading directly, or toggle the supply and automatic mode. While
-the pump is on, the simulator adds one percentage point every 200 ms and runs
-another scan. The level holds while the pump is off. The simulator uses the
-original Rust example and keeps its state between scans.
+enter a sensor reading directly, or toggle the supply and automatic mode. The
+pump adds 5 percentage points per second. Opening the drain removes 2.5 points
+per second, so the level rises at half speed with both controls active. With
+the pump off, the drain can lower the level until the pump starts again in
+automatic mode or the tank reaches 0%. The simulator runs the original Rust
+controller after each level update.
 
 ## Local preview
 

@@ -3,16 +3,18 @@ const level = document.querySelector("#tank-level");
 const reading = document.querySelector("#tank-reading");
 const automatic = document.querySelector("#tank-auto");
 const supply = document.querySelector("#tank-supply");
+const drain = document.querySelector("#tank-drain");
 const acknowledge = document.querySelector("#tank-acknowledge");
 const restart = document.querySelector("#tank-restart");
 const state = document.querySelector("#tank-state");
 const displayedLevel = document.querySelector("#tank-current-level");
 const water = panel.querySelector(".tank-water");
 const fillIntervalMs = 200;
+const drainIntervalMs = 400;
 
 let wasm;
 let simulation;
-let fillTimer;
+let levelTimer;
 let readingEdited = false;
 
 export async function loadTank() {
@@ -27,7 +29,7 @@ export async function loadTank() {
 }
 
 function scan({ reset = false, justCleared = false } = {}) {
-  clearTimeout(fillTimer);
+  clearTimeout(levelTimer);
   if (!simulation) return;
   const value = reading.valueAsNumber;
   if (!Number.isInteger(value) || value < -32768 || value > 32767) {
@@ -61,11 +63,16 @@ function scan({ reset = false, justCleared = false } = {}) {
   // An acknowledgement returns the controller to Idle for one scan. Schedule
   // the next scan even though the pump is still off, so auto can start it again.
   const resumeAutomatic = reset && phase === "Idle" && automatic.checked;
-  if (pump || resumeAutomatic) {
-    fillTimer = setTimeout(() => {
-      if (pump) reading.value = String(value + 1);
+  const intervalMs = drain.checked ? drainIntervalMs : fillIntervalMs;
+  const inflow = pump ? intervalMs / fillIntervalMs : 0;
+  const outflow = drain.checked ? 1 : 0;
+  // Keep manually injected out-of-range readings until the user corrects them.
+  const nextLevel = value === clamped ? Math.max(0, Math.min(100, value + inflow - outflow)) : value;
+  if (nextLevel !== value || resumeAutomatic) {
+    levelTimer = setTimeout(() => {
+      reading.value = String(nextLevel);
       scan({ justCleared: resumeAutomatic });
-    }, fillIntervalMs);
+    }, intervalMs);
   }
 }
 
@@ -75,12 +82,13 @@ export function showTank(module) {
   readingEdited = false;
   level.value = reading.value = "50";
   automatic.checked = supply.checked = true;
+  drain.checked = false;
   panel.hidden = false;
   scan();
 }
 
 export function hideTank() {
-  clearTimeout(fillTimer);
+  clearTimeout(levelTimer);
   panel.hidden = true;
   simulation?.free();
   simulation = undefined;
@@ -93,7 +101,7 @@ level.addEventListener("input", () => {
 });
 reading.addEventListener("input", () => {
   readingEdited = true;
-  clearTimeout(fillTimer);
+  clearTimeout(levelTimer);
 });
 function commitReading() {
   if (!readingEdited) return;
@@ -107,5 +115,6 @@ reading.addEventListener("keydown", (event) => {
 });
 automatic.addEventListener("change", () => scan());
 supply.addEventListener("change", () => scan());
+drain.addEventListener("change", () => scan());
 acknowledge.addEventListener("click", () => scan({ reset: true }));
 restart.addEventListener("click", async () => showTank(await loadTank()));
