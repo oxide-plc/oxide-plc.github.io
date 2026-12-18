@@ -26,7 +26,7 @@ export async function loadTank() {
   return wasm;
 }
 
-function scan(reset = false) {
+function scan({ reset = false, justCleared = false } = {}) {
   clearTimeout(fillTimer);
   if (!simulation) return;
   const value = reading.valueAsNumber;
@@ -51,17 +51,20 @@ function scan(reset = false) {
     if (value !== clamped) recovery.push("Set the sensor reading to 0–100%.");
     const hint = recovery.length ? recovery.join(" ") : "Ready to acknowledge.";
     fault = ` · ${reset ? "Acknowledgement blocked. " : ""}${hint}`;
-  } else if (reset) {
+  } else if (reset || justCleared) {
     fault = " · Fault cleared.";
   }
   displayedLevel.textContent = `${value}% · `;
   const message = `Pump ${pump ? "ON" : "OFF"} · ${phase}${fault}`;
   if (state.textContent !== message) state.textContent = message;
   acknowledge.disabled = phase !== "Fault";
-  if (pump) {
+  // An acknowledgement returns the controller to Idle for one scan. Schedule
+  // the next scan even though the pump is still off, so auto can start it again.
+  const resumeAutomatic = reset && phase === "Idle" && automatic.checked;
+  if (pump || resumeAutomatic) {
     fillTimer = setTimeout(() => {
-      reading.value = String(value + 1);
-      scan();
+      if (pump) reading.value = String(value + 1);
+      scan({ justCleared: resumeAutomatic });
     }, fillIntervalMs);
   }
 }
@@ -104,5 +107,5 @@ reading.addEventListener("keydown", (event) => {
 });
 automatic.addEventListener("change", () => scan());
 supply.addEventListener("change", () => scan());
-acknowledge.addEventListener("click", () => scan(true));
+acknowledge.addEventListener("click", () => scan({ reset: true }));
 restart.addEventListener("click", async () => showTank(await loadTank()));
