@@ -14,6 +14,19 @@ the pump off, the drain can lower the level until the pump starts again in
 automatic mode or the tank reaches 0%. The simulator runs the original Rust
 controller after each level update.
 
+Select **Solar battery charger** to vary solar power, battery charge, and
+battery temperature. The fictional controller has a low-solar cutoff, a full
+battery latch, and a temperature fault that requires acknowledgement. Both
+simulations use their own bundled Rust example for both simulation and SCL
+generation. The output regenerates automatically after you pause while editing.
+
+Select **Two-lane bottling line** to see a function block used by two independent
+lanes. The controller source includes enum transitions, structured recipes,
+fixed arrays, and a bounded repeat. The browser drives a native logical task,
+timer, and counters outside the SCL source. Turn off **Run scans** to step
+through each input snapshot and output. Each lane can jam and warm restart
+independently.
+
 ## Local preview
 
 From the repository root, with the repository's Rust toolchain:
@@ -44,7 +57,9 @@ The [project website](https://oxide-plc.github.io/) uses GitHub Pages
 with GitHub Actions as its publishing source.
 The [website workflow](../.github/workflows/pages.yml) builds and tests the WebAssembly
 playground on pull requests, then uploads only `build/site/` to Pages after checks
-pass on `main`. Site assets use relative URLs so the same build works on localhost.
+pass on `main`. The built page references a content-versioned bundle of CSS,
+JavaScript and WebAssembly so browsers load matching assets after a deployment.
+Paths stay relative so the same build works on localhost.
 
 The monogram is the unchanged `assets/icon.png` from the
 [extension's v0.1.1 source](https://github.com/oxide-plc/vscode-oxideplc/blob/15866c8faaefa1843c4d61f8c6991ea90e5ebab8/assets/icon.png).

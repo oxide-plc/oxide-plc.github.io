@@ -6,14 +6,14 @@
   <meta name="description" content="Try OxidePLC, an experimental Rust compiler that generates Siemens SCL and IEC Structured Text.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'">
   <title>OxidePLC · From Rust to PLC source</title>
-  <link rel="icon" href="./oxideplc.png">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./playground.mjs"></script>
-  <script type="module" src="./install.mjs"></script>
+  <link rel="icon" href="@ASSET_DIR@/oxideplc.png">
+  <link rel="stylesheet" href="@ASSET_DIR@/style.css">
+  <script type="module" src="@ASSET_DIR@/playground.mjs"></script>
+  <script type="module" src="@ASSET_DIR@/install.mjs"></script>
 </head>
 <body>
   <header class="shell masthead">
-    <a class="brand" href="./"><img src="./oxideplc.png" width="32" height="32" alt="">OxidePLC</a>
+    <a class="brand" href="./"><img src="@ASSET_DIR@/oxideplc.png" width="32" height="32" alt="">OxidePLC</a>
     <nav aria-label="Main">
       <a href="#playground">Playground</a>
       <a href="#install">Install</a>
@@ -52,6 +52,8 @@
           <label for="example">Example</label>
           <select id="example" aria-describedby="example-detail" disabled>
             <option value="tank-fill" selected>Tank filling controller</option>
+            <option value="solar-charge">Solar battery charger</option>
+            <option value="bottling-line">Two-lane bottling line</option>
             <option value="starter">Motor start condition</option>
           </select>
           <label for="profile">Target</label>
@@ -60,7 +62,6 @@
             <option value="s7-1200">Siemens S7-1200 · SCL</option>
             <option value="iec-st">Generic IEC · ST</option>
           </select>
-          <button class="primary" type="button" id="compile" disabled>Generate <span aria-hidden="true">↵</span></button>
           <button type="button" id="reset" disabled>Reset example</button>
         </div>
         <p class="example-detail" id="example-detail">The tank example uses a function block and instance data blocks. Choose a Siemens SCL target for it. Generic IEC ST supports scalar functions.</p>
@@ -105,6 +106,97 @@
             </div>
           </div>
         </section>
+        <section class="solar-simulation" id="solar-simulation" aria-labelledby="solar-title" hidden>
+          <header class="solar-heading">
+            <h3 id="solar-title">Solar battery charger</h3>
+            <p>Change the sensor readings to see how a fictional charger responds. It needs at least 150 W of solar input and stops at 95% battery charge.</p>
+          </header>
+          <div class="solar-layout">
+            <div class="solar-visual">
+              <div class="solar-device">
+                <span>Solar input</span>
+                <strong id="solar-input-watts">0 W</strong>
+              </div>
+              <div class="solar-flow" aria-hidden="true"><span></span></div>
+              <div class="solar-device">
+                <span>Battery charge</span>
+                <strong id="solar-charge-level">72%</strong>
+                <div class="solar-battery" aria-hidden="true"><div class="solar-battery-fill"></div></div>
+              </div>
+              <p class="solar-status" id="solar-status" role="status"></p>
+            </div>
+            <div class="solar-controls">
+              <div class="solar-sensor">
+                <label for="solar-pv">Solar input</label>
+                <output id="solar-pv-value" for="solar-pv" aria-live="off">0 W</output>
+                <input id="solar-pv" type="range" min="0" max="800" step="10" value="0">
+              </div>
+              <div class="solar-sensor">
+                <label for="solar-battery">Battery charge</label>
+                <output id="solar-battery-value" for="solar-battery" aria-live="off">72%</output>
+                <input id="solar-battery" type="range" min="0" max="100" value="72">
+              </div>
+              <div class="solar-sensor">
+                <label for="solar-temperature">Battery temperature</label>
+                <output id="solar-temperature-value" for="solar-temperature" aria-live="off">24 °C</output>
+                <input id="solar-temperature" type="range" min="-10" max="60" value="24">
+              </div>
+              <div class="solar-actions">
+                <label><input id="solar-enabled" type="checkbox" checked> Charging enabled</label>
+                <button id="solar-acknowledge" type="button" disabled>Acknowledge fault</button>
+                <button id="solar-restart" type="button">Restart simulation</button>
+              </div>
+              <p class="solar-help">Try raising the temperature above 45 °C, then lower it and acknowledge the fault. A full battery must fall to 90% before charging can resume. These are demo setpoints.</p>
+            </div>
+          </div>
+        </section>
+        <section class="bottling-simulation" id="bottling-simulation" aria-labelledby="bottling-title" hidden>
+          <div class="bottling-heading">
+            <div>
+              <h3 id="bottling-title">Two-lane bottling line</h3>
+              <p>Queue a bottle on either lane. The fill valve opens, the bottle is inspected, and the station accepts or rejects it. A jam affects only its own lane.</p>
+            </div>
+            <div class="bottling-clock">
+              <label><input id="bottling-run" type="checkbox" checked> Run scans</label>
+              <button id="bottling-step" type="button" disabled>Step 200 ms</button>
+            </div>
+          </div>
+          <div class="bottling-lanes" id="bottling-lanes"></div>
+          <template id="bottling-lane-template">
+            <article class="bottling-lane">
+              <header>
+                <h4></h4>
+                <p class="bottling-state" role="status">Waiting</p>
+              </header>
+              <div class="bottling-track" aria-hidden="true">
+                <div class="bottling-nozzle"></div>
+                <div class="bottling-bottle"><div class="bottling-liquid"></div></div>
+                <div class="bottling-belt"></div>
+              </div>
+              <dl class="bottling-stats">
+                <div><dt>Fill timer</dt><dd data-fill>0.0 s</dd></div>
+                <div><dt>Accepted</dt><dd data-accepted>0</dd></div>
+                <div><dt>Rejected</dt><dd data-rejected>0</dd></div>
+              </dl>
+              <div class="bottling-inputs">
+                <label>Volume sensor (mL) <input data-volume type="number" value="500" min="0" max="1000" step="1"></label>
+                <label><input data-sealed type="checkbox" checked> Cap sealed</label>
+                <label><input data-label type="checkbox" checked> Label OK</label>
+                <label><input data-jam type="checkbox"> Jam sensor</label>
+              </div>
+              <div class="bottling-actions">
+                <button data-queue type="button">Queue bottle</button>
+                <button data-ack type="button" disabled>Acknowledge jam</button>
+                <button data-restart type="button">Warm restart</button>
+              </div>
+              <dl class="bottling-image">
+                <div><dt>Sampled inputs</dt><dd data-input-image>Waiting for scan</dd></div>
+                <div><dt>Scan outputs</dt><dd data-output-image>Waiting for scan</dd></div>
+              </dl>
+            </article>
+          </template>
+          <p class="bottling-note">The controller emits SCL for both lanes. The browser supplies the 1.6 s fill timer, batch counters, and logical warm restart. Warm restart clears the selected lane’s timer and counts.</p>
+        </section>
         <div class="panes">
           <div class="pane">
             <div class="filebar"><label for="source">playground.rs</label><span>RUST INPUT</span></div>
@@ -123,7 +215,7 @@
         </div>
         <p class="status" id="status" role="status">JavaScript and WebAssembly are needed to run the playground.</p>
       </div>
-      <p class="note" id="playground-note">The playground compiles edited Rust to PLC source. The tank simulation runs the bundled example in your browser. TIA Portal, PLCSIM and hardware behavior still need validation.</p>
+      <p class="note" id="playground-note">The playground compiles edited Rust to PLC source. The simulations run the bundled examples in your browser. TIA Portal, PLCSIM and hardware behavior still need validation.</p>
     </section>
 
     <section id="install" aria-labelledby="install-title">

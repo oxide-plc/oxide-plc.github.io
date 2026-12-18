@@ -48,7 +48,7 @@ jobs:
       - name: Check and build playground
         run: |
           cargo fmt --manifest-path site/compiler/Cargo.toml -- --check
-          rustfmt --edition 2024 --check site/compiler/src/tank.rs
+          rustfmt --edition 2024 --check site/compiler/src/tank.rs site/compiler/src/solar.rs site/compiler/src/bottling.rs
           cargo clippy --manifest-path site/compiler/Cargo.toml --target wasm32-unknown-unknown --locked -- -D warnings
           sh site/build.sh
           cargo build --manifest-path .compiler/Cargo.toml --locked -p oxideplc-cli

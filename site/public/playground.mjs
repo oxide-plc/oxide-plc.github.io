@@ -1,5 +1,8 @@
 import { highlightEditor } from "./highlight.mjs";
-import { hideTank, loadTank, showTank } from "./tank-simulation.mjs";
+import { hideBottling, showBottling } from "./bottling-simulation.mjs";
+import { loadSimulationCompiler } from "./simulation-compiler.mjs";
+import { hideSolar, showSolar } from "./solar-simulation.mjs";
+import { hideTank, showTank } from "./tank-simulation.mjs";
 
 const source = document.querySelector("#source");
 const example = document.querySelector("#example");
@@ -9,23 +12,40 @@ const iecOption = profile.querySelector('[value="iec-st"]');
 const output = document.querySelector("#output");
 const outputLabel = document.querySelector("#output-label");
 const status = document.querySelector("#status");
-const generate = document.querySelector("#compile");
 const reset = document.querySelector("#reset");
 const copy = document.querySelector("#copy");
 const starter = source.defaultValue;
 const tankDetail = exampleDetail.textContent;
 const highlightSource = highlightEditor(source);
 const highlightOutput = highlightEditor(output);
+const simulations = {
+  "tank-fill": {
+    source: (module) => module.tank_source(),
+    show: showTank,
+    detail: tankDetail,
+  },
+  "solar-charge": {
+    source: (module) => module.solar_source(),
+    show: showSolar,
+    detail: "The charger example uses a function block and a data block. Choose either Siemens SCL target.",
+  },
+  "bottling-line": {
+    source: (module) => module.bottling_source(),
+    show: showBottling,
+    detail: "This example emits two SCL data blocks from one lane controller. It also demonstrates enum states, Copy records, fixed arrays, and a bounded repeat.",
+  },
+};
 
 let worker;
 let timeout;
+let editTimer;
 let exampleRequest = 0;
-let tankSource;
+let fixtureSource;
 
 function updateTargets() {
-  const builtInTank = example.value === "tank-fill" && source.value.trim() === tankSource?.trim();
-  iecOption.disabled = builtInTank;
-  if (builtInTank && profile.value === "iec-st") profile.value = "s7-1500";
+  const builtInSimulation = source.value.trim() === fixtureSource?.trim();
+  iecOption.disabled = builtInSimulation;
+  if (builtInSimulation && profile.value === "iec-st") profile.value = "s7-1500";
 }
 
 function announce(message, error = false) {
@@ -37,7 +57,7 @@ function stop() {
   worker?.terminate();
   worker = undefined;
   clearTimeout(timeout);
-  generate.disabled = false;
+  clearTimeout(editTimer);
   output.removeAttribute("aria-busy");
 }
 
@@ -47,7 +67,6 @@ function clearResult() {
   highlightOutput();
   outputLabel.textContent = "Generated source";
   copy.disabled = true;
-  announce("Ready to generate. Shortcut: Ctrl or ⌘ + Enter in the source editor.");
 }
 
 function compile() {
@@ -61,7 +80,6 @@ function compile() {
   try {
     const active = new Worker(new URL("./compiler-worker.mjs", import.meta.url), { type: "module" });
     worker = active;
-    generate.disabled = true;
     output.setAttribute("aria-busy", "true");
     announce("Compiling in your browser…");
     timeout = setTimeout(() => {
@@ -96,40 +114,36 @@ function compile() {
   }
 }
 
-generate.addEventListener("click", compile);
 source.addEventListener("input", () => {
   updateTargets();
   highlightSource("rust");
   clearResult();
-});
-source.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-    event.preventDefault();
-    if (!worker) compile();
-  }
+  announce("Updating output after your edits…");
+  editTimer = setTimeout(compile, 350);
 });
 profile.addEventListener("change", compile);
 async function loadExample() {
   const request = ++exampleRequest;
-  const isTank = example.value === "tank-fill";
+  const simulation = simulations[example.value];
+  hideBottling();
   hideTank();
-  if (isTank) {
+  hideSolar();
+  fixtureSource = undefined;
+  if (simulation) {
     clearResult();
     source.readOnly = true;
-    generate.disabled = true;
-    announce("Loading the tank controller…");
+    announce("Loading the simulation…");
     try {
-      const module = await loadTank();
+      const module = await loadSimulationCompiler();
       if (request !== exampleRequest) return;
-      tankSource = module.tank_source();
-      source.value = tankSource;
-      exampleDetail.textContent = tankDetail;
-      showTank(module);
+      fixtureSource = simulation.source(module);
+      source.value = fixtureSource;
+      exampleDetail.textContent = simulation.detail;
+      simulation.show(module);
     } catch {
       if (request !== exampleRequest) return;
       source.readOnly = false;
-      generate.disabled = false;
-      announce("Could not load the tank example. Reload the page and try again.", true);
+      announce("Could not load the simulation. Reload the page and try again.", true);
       return;
     }
   } else {
@@ -159,4 +173,8 @@ copy.addEventListener("click", async () => {
 
 reset.disabled = false;
 example.disabled = false;
+const requestedExample = new URLSearchParams(location.search).get("example");
+if (Array.from(example.options).some((option) => option.value === requestedExample)) {
+  example.value = requestedExample;
+}
 loadExample();

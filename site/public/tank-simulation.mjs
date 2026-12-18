@@ -1,3 +1,5 @@
+import { loadSimulationCompiler } from "./simulation-compiler.mjs";
+
 const panel = document.querySelector("#tank-simulation");
 const level = document.querySelector("#tank-level");
 const reading = document.querySelector("#tank-reading");
@@ -12,21 +14,9 @@ const water = panel.querySelector(".tank-water");
 const fillIntervalMs = 200;
 const drainIntervalMs = 400;
 
-let wasm;
 let simulation;
 let levelTimer;
 let readingEdited = false;
-
-export async function loadTank() {
-  wasm ??= import("./compiler/playground.js").then(async (module) => {
-    await module.default();
-    return module;
-  }).catch((error) => {
-    wasm = undefined;
-    throw error;
-  });
-  return wasm;
-}
 
 function scan({ reset = false, justCleared = false } = {}) {
   clearTimeout(levelTimer);
@@ -122,4 +112,4 @@ automatic.addEventListener("change", () => scan());
 supply.addEventListener("change", () => scan());
 drain.addEventListener("change", () => scan());
 acknowledge.addEventListener("click", () => scan({ reset: true }));
-restart.addEventListener("click", async () => showTank(await loadTank()));
+restart.addEventListener("click", async () => showTank(await loadSimulationCompiler()));
